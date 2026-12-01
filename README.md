@@ -112,3 +112,25 @@ API документация генерируется автоматически
 <div align="center">
     Made with ❤️ for the Nyagram Community
 </div>
+## Документация Rust
+
+На `/` открывается Java, на `/rust` — Rust. Обе редакции доступны через
+переключатель в шапке. Справочник Rust доступен на `/rust/api`.
+
+Чтобы обновить материалы из соседнего репозитория:
+
+```sh
+npm --prefix ../nyagram-rust run generateDocs
+npm run sync:rust
+npm run dev
+```
+
+Для другого расположения проекта используйте `npm run sync:rust -- /путь/к/nyagram-rust`.
+Скрипт берёт `README.ru.md` и `README.md` из корня Nyagram RS. Русская версия
+доступна по `/rust/docs/intro`, английская по `/rust/docs/intro-en`. При
+синхронизации старые Markdown-страницы удаляются из `public/rust-data/docs`.
+Обе версии README и снимок API входят в обычную сборку сайта.
+
+Номер версии в шапке главной страницы и в подвале запрашивается из
+`package.json` соответствующего репозитория Nyagram на GitHub. Если запрос
+не удался, сайт показывает версию из своего YAML-снимка.

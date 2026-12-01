@@ -24,7 +24,7 @@ const NotificationItem = ({ id, message, type, duration, onDismiss }) => {
   const colors = {
     success: { bg: 'bg-green-50 dark:bg-green-900/30', border: 'border-green-200 dark:border-green-800', text: 'text-green-800 dark:text-green-200', icon: 'text-green-500', bar: 'bg-green-500' },
     info: { bg: 'bg-blue-50 dark:bg-blue-900/30', border: 'border-blue-200 dark:border-blue-800', text: 'text-blue-800 dark:text-blue-200', icon: 'text-blue-500', bar: 'bg-blue-500' },
-    cookie: { bg: 'bg-gray-50 dark:bg-gray-800', border: 'border-gray-200 dark:border-gray-700', text: 'text-gray-800 dark:text-gray-200', icon: 'text-orange-500', bar: 'bg-orange-500' }
+    cookie: { bg: 'bg-gray-50 dark:bg-gray-800', border: 'border-gray-200 dark:border-gray-700', text: 'text-gray-800 dark:text-gray-200', icon: 'text-brand-accent', bar: 'bg-brand-accent' }
   }[type] || colors.info;
 
   const Icon = type === 'cookie' ? Cookie : type === 'success' ? CheckCircle : Info;
@@ -41,9 +41,8 @@ const NotificationItem = ({ id, message, type, duration, onDismiss }) => {
         </button>
       </div>
       {/* Timer Line */}
-      <div className="absolute bottom-0 left-0 h-1 transition-all ease-linear" 
-           style={{ width: `${progress}%`, backgroundColor: 'currentColor' }} 
-           className={colors.bar} />
+      <div className={`absolute bottom-0 left-0 h-1 transition-all ease-linear ${colors.bar}`}
+           style={{ width: `${progress}%`, backgroundColor: 'currentColor' }} />
     </div>
   );
 };

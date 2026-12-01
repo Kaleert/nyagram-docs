@@ -2,12 +2,12 @@ import { Github, Heart } from 'lucide-react';
 
 const Footer = ({ data }) => {
   const year = new Date().getFullYear();
-  const version = data?.version || data?.metadata?.version || '1.1.4';
+  const version = data.githubVersion || data.version || data.metadata.version;
 
   return (
     <div style={{
       width: '100%',
-      background: 'linear-gradient(90deg, #E94033, #F08D43)',
+      background: 'linear-gradient(90deg, var(--brand-primary), var(--brand-secondary))',
       color: 'white',
       marginTop: 'auto',
       borderTop: '1px solid rgba(255,255,255,0.1)'

@@ -29,9 +29,9 @@ export const TypeLink = ({ type }) => {
 
         const colors = {
             separator: isDark ? '#6b7280' : '#9ca3af', // Серый
-            primitive: isDark ? '#fb923c' : '#ea580c', // Оранжевый
+            primitive: isDark ? 'var(--brand-primitive-dark)' : 'var(--brand-primitive-light)', // Оранжевый
             generic:   isDark ? '#2dd4bf' : '#0d9488', // Бирюзовый (Teal)
-            class:     isDark ? '#fbbf24' : '#d97706', // Золотистый (Amber)
+            class:     isDark ? 'var(--brand-type-dark)' : 'var(--brand-type-light)', // Золотистый (Amber)
         };
 
         if (/^[\s,<>[\]]+$/.test(part)) {

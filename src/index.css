@@ -16,3 +16,38 @@ aside::-webkit-scrollbar-thumb {
 aside::-webkit-scrollbar-thumb:hover {
   @apply bg-gray-300 dark:bg-neutral-600;
 }
+:root {
+  --brand-primary: #e94033;
+  --brand-secondary: #f08d43;
+  --brand-tint: #fff7ed;
+  --brand-light: #fdba74;
+  --brand-pulse: #fb923c;
+  --brand-accent: #f97316;
+  --brand-primitive-dark: #fb923c;
+  --brand-primitive-light: #ea580c;
+  --brand-type-dark: #fbbf24;
+  --brand-type-light: #d97706;
+}
+
+:root[data-edition="rust"] {
+  --brand-primary: #2563eb;
+  --brand-secondary: #3b82f6;
+  --brand-tint: #eff6ff;
+  --brand-light: #93c5fd;
+  --brand-pulse: #60a5fa;
+  --brand-accent: #3b82f6;
+  --brand-primitive-dark: #93c5fd;
+  --brand-primitive-light: #1d4ed8;
+  --brand-type-dark: #60a5fa;
+  --brand-type-light: #2563eb;
+}
+:root[data-edition="rust"] .nyagram-logo { filter: hue-rotate(205deg); }
+
+@theme inline {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-light: var(--brand-light);
+  --color-brand-pulse: var(--brand-pulse);
+  --color-brand-accent: var(--brand-accent);
+}
+:root[data-edition="rust"] #console-loader .orange { color: #93c5fd; }

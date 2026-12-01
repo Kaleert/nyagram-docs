@@ -11,7 +11,7 @@ const NotFoundPage = () => {
       
       {/* Cat Image */}
       <div className="relative mb-8 group">
-        <div className={`absolute inset-0 rounded-full blur-2xl opacity-20 ${isDark ? 'bg-orange-500' : 'bg-orange-300'} group-hover:opacity-40 transition-opacity`} />
+        <div className={`absolute inset-0 rounded-full blur-2xl opacity-20 ${isDark ? 'bg-brand-accent' : 'bg-brand-light'} group-hover:opacity-40 transition-opacity`} />
         <img 
           src="https://http.cat/404" 
           alt="404 Cat" 
@@ -31,7 +31,7 @@ const NotFoundPage = () => {
       <Link 
         to="/" 
         className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white transition-all hover:shadow-lg hover:-translate-y-1 active:scale-95"
-        style={{ background: 'linear-gradient(90deg, #E94033, #F08D43)' }}
+        style={{ background: 'linear-gradient(90deg, var(--brand-primary), var(--brand-secondary))' }}
       >
         <Home size={20} />
         Вернуться домой

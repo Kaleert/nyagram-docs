@@ -9,8 +9,8 @@ const PackagePage = ({ db, currentPkg }) => {
   const { isDark, isAutoScrollEnabled } = useSettings(); // ← ДОБАВИТЬ
 
   const colors = {
-    primary: '#E94033',
-    secondary: '#F08D43',
+    primary: 'var(--brand-primary)',
+    secondary: 'var(--brand-secondary)',
     bg: isDark ? '#121212' : '#ffffff',
     text: isDark ? '#f3f4f6' : '#111827',
     muted: isDark ? '#9ca3af' : '#6b7280',
@@ -83,7 +83,7 @@ const PackagePage = ({ db, currentPkg }) => {
           whiteSpace: 'nowrap'
         }}>
           <Link 
-            to="/lib-api" 
+            to="/api"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -101,7 +101,7 @@ const PackagePage = ({ db, currentPkg }) => {
             <div key={crumb.linkPath} style={{ display: 'flex', alignItems: 'center' }}>
               <ChevronRight size={14} style={{ margin: '0 8px', color: colors.border }} />
               <Link 
-                to={`/lib-api/${crumb.linkPath}`} 
+                to={`/api/${crumb.linkPath}`}
                 style={{
                   textDecoration: 'none',
                   color: colors.muted,
@@ -133,7 +133,7 @@ const PackagePage = ({ db, currentPkg }) => {
             background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`,
             borderRadius: '12px',
             color: 'white',
-            boxShadow: `0 10px 20px ${colors.primary}33`
+            boxShadow: `0 10px 20px color-mix(in srgb, var(--brand-primary) 20%, transparent)`
           }}>
             {currentPkg ? <Package size={32} /> : <Box size={32} />}
           </div>
@@ -175,7 +175,7 @@ const PackagePage = ({ db, currentPkg }) => {
             {content.folders.map((folder) => (
               <Link 
                 key={folder.fullPath}
-                to={`/lib-api/${folder.fullPath.replace(/\./g, '/')}`}
+                to={`/api/${folder.fullPath.replace(/\./g, '/')}`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -188,7 +188,7 @@ const PackagePage = ({ db, currentPkg }) => {
                 }}
                 onMouseOver={(e) => {
                   e.currentTarget.style.borderColor = colors.primary;
-                  e.currentTarget.style.boxShadow = `0 10px 25px ${colors.primary}1a`;
+                  e.currentTarget.style.boxShadow = `0 10px 25px color-mix(in srgb, var(--brand-primary) 10%, transparent)`;
                 }}
                 onMouseOut={(e) => {
                   e.currentTarget.style.borderColor = colors.border;
@@ -291,7 +291,7 @@ const PackagePage = ({ db, currentPkg }) => {
               return (
                 <Link 
                   key={file.id}
-                  to={`/lib-api/${currentPkg.replace(/\./g, '/')}/${file.id}`}
+                  to={`/api/${currentPkg.replace(/\./g, '/')}/${file.id}`}
                   style={{
                     display: 'flex',
                     alignItems: 'flex-start',

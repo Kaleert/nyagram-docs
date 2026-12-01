@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, Github, Search, Sun, Moon, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SearchDialog from './SearchDialog';
+import EditionSwitch from './EditionSwitch';
 import { useSettings } from '../context/SettingsContext';
 
 const Navbar = ({ toggleSidebar, data }) => {
@@ -54,7 +55,7 @@ const Navbar = ({ toggleSidebar, data }) => {
           margin: '0 auto'
         }}>
           {/* ЛЕВАЯ ЧАСТЬ */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button 
               onClick={toggleSidebar} 
               style={iconButtonStyle}
@@ -66,9 +67,10 @@ const Navbar = ({ toggleSidebar, data }) => {
               <img 
                 src={isDark ? '/logo-black.png' : '/logo.png'}
                 alt="Nyagram" 
-                className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300" 
+                className="nyagram-logo h-12 w-auto max-w-[100px] sm:max-w-none object-contain group-hover:scale-105 transition-transform duration-300"
               />
             </Link>
+            <EditionSwitch edition={data.isRust ? "rust" : "java"} />
           </div>
 
           {/* ЦЕНТР */}
@@ -120,7 +122,7 @@ const Navbar = ({ toggleSidebar, data }) => {
             </button>
             
             <a 
-              href="https://github.com/kaleert/nyagram" 
+              href={data.metadata.githubUrl}
               target="_blank" 
               rel="noreferrer" 
               style={{ ...iconButtonStyle, marginRight: '-8px' }}

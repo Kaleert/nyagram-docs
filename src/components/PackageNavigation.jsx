@@ -115,7 +115,7 @@ const PackageNavigation = ({ db, currentPkg, currentClsId, colors }) => {
         }}
         onMouseOver={(e) => {
           e.currentTarget.style.borderColor = colors.primary;
-          e.currentTarget.style.boxShadow = `0 4px 12px ${colors.primary}1a`;
+          e.currentTarget.style.boxShadow = `0 4px 12px color-mix(in srgb, var(--brand-primary) 10%, transparent)`;
         }}
         onMouseOut={(e) => {
           e.currentTarget.style.borderColor = colors.border;

@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "title": "Nyagram Docs",
+    "githubUrl": "https://github.com/Kaleert/nyagram-rust"
+  },
+  "sidebar": [
+    {
+      "title": "Source code",
+      "icon": "code",
+      "link": "https://github.com/Kaleert/nyagram-rust"
+    },
+    {
+      "title": "Documentation",
+      "icon": "book",
+      "items": [
+        {
+          "label": "README на русском",
+          "link": "/docs/intro"
+        },
+        {
+          "label": "README in English",
+          "link": "/docs/intro-en"
+        }
+      ]
+    },
+    {
+      "title": "Updates",
+      "icon": "updates",
+      "items": [
+        {
+          "label": "v0.1.0",
+          "link": "/version/0.1.0",
+          "icon": "version"
+        }
+      ]
+    },
+    {
+      "title": "API Reference",
+      "type": "generated_api",
+      "icon": "package"
+    }
+  ]
+}

@@ -61,7 +61,7 @@ const SearchDialog = ({ data, onClose }) => {
             subtitle: `Class in ${pkg.name}`,
             keywords: enrichText(cls.name), 
             text: cls.description || '',
-            link: `/api/${pkg.name}/${cls.id}`,
+            link: `/api/${pkg.name.replace(/\./g, '/')}/${cls.id}`,
             desc: cls.description
           });
 
@@ -75,7 +75,7 @@ const SearchDialog = ({ data, onClose }) => {
               subtitle: `${cls.name}.${method.name}`,
               keywords: `${enrichText(method.name)} ${enrichText(params)}`,
               text: method.description || '',
-              link: `/api/${pkg.name}/${cls.id}#${method.anchor}`,
+              link: `/api/${pkg.name.replace(/\./g, '/')}/${cls.id}#${method.anchor}`,
               desc: method.description
             });
           });
@@ -88,7 +88,7 @@ const SearchDialog = ({ data, onClose }) => {
                subtitle: `Field in ${cls.name}`,
                keywords: `${enrichText(field.name)} ${field.type}`,
                text: field.description || '',
-               link: `/api/${pkg.name}/${cls.id}#fields`,
+               link: `/api/${pkg.name.replace(/\./g, '/')}/${cls.id}#fields`,
                desc: field.description
              });
            });
@@ -119,7 +119,7 @@ const SearchDialog = ({ data, onClose }) => {
   const getIcon = (type) => {
     switch(type) {
         case 'doc': return <BookOpen size={18} className="text-blue-500" />;
-        case 'class': return <Box size={18} className="text-orange-500" />;
+        case 'class': return <Box size={18} className="text-brand-accent" />;
         case 'method': return <Code size={18} className="text-purple-500" />;
         case 'field': return <Type size={18} className="text-green-500" />;
         default: return <Box size={18} />;
@@ -179,7 +179,7 @@ const SearchDialog = ({ data, onClose }) => {
                     </span>
                 </div>
                 
-                <div className="text-xs font-mono mt-0.5 mb-1 text-[#E94033] truncate">
+                <div className="text-xs font-mono mt-0.5 mb-1 text-brand-primary truncate">
                   {hit.subtitle}
                 </div>
                 

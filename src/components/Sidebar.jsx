@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { 
   ChevronRight, ChevronDown, 
   Folder, FolderOpen, FileCode2, FileText,
@@ -75,9 +75,9 @@ const Sidebar = ({ isOpen, data }) => {
     muted: isDark ? '#9ca3af' : '#6b7280',
     border: isDark ? '#333' : '#e5e7eb',
     hoverBg: isDark ? '#2a2a2a' : '#f9fafb',
-    primary: '#E94033',
-    secondary: '#F08D43',
-    activeBg: isDark ? 'rgba(233, 64, 51, 0.1)' : 'rgba(233, 64, 51, 0.05)'
+    primary: 'var(--brand-primary)',
+    secondary: 'var(--brand-secondary)',
+    activeBg: isDark ? 'color-mix(in srgb, var(--brand-primary) 10%, transparent)' : 'color-mix(in srgb, var(--brand-primary) 5%, transparent)'
   };
 
   const sidebarConfig = data?.sidebar || [];
@@ -395,7 +395,6 @@ const SidebarLink = ({ to, label, colors, icon: Icon, isRoot }) => {
 const TreeNode = ({ node, level, colors }) => {
   const { isAutoScrollEnabled } = useSettings();
   const location = useLocation();
-  const navigate = useNavigate();
   const activeItemRef = useRef(null);
   
   const hasChildren = Object.keys(node.children).length > 0;
@@ -420,12 +419,6 @@ const TreeNode = ({ node, level, colors }) => {
   const handleToggle = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsOpen(!isOpen);
-  };
-
-  const handleNav = (e) => {
-    e.preventDefault();
-    navigate(nodeUrl);
     setIsOpen(!isOpen);
   };
 
@@ -454,8 +447,8 @@ const TreeNode = ({ node, level, colors }) => {
           {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
 
-        <a 
-          href={nodeUrl} onClick={handleNav}
+        <Link
+          to={nodeUrl} onClick={() => setIsOpen(!isOpen)}
           style={{
             flex: 1, display: 'flex', alignItems: 'center', padding: '8px 0',
             cursor: 'pointer', minWidth: 0, textDecoration: 'none',
@@ -471,7 +464,7 @@ const TreeNode = ({ node, level, colors }) => {
           <span style={{ fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {node.key}
           </span>
-        </a>
+        </Link>
       </div>
 
       {isOpen && (

@@ -25,7 +25,13 @@ try {
     const config = yaml.load(fileContents);
     
     const urls = new Set();
-    urls.add('/');
+    for (const route of ['/', '/rust', '/rust/api']) urls.add(route);
+    const rustDocs = path.join(PUBLIC_DIR, 'rust-data', 'docs');
+    if (fs.existsSync(rustDocs)) {
+        for (const file of fs.readdirSync(rustDocs).filter(file => file.endsWith('.md')).sort()) {
+            urls.add(`/rust/docs/${file.slice(0, -3)}`);
+        }
+    }
     
     if (config.sidebar) {
         collectUrls(config.sidebar, urls);

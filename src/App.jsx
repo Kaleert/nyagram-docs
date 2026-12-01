@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import yaml from 'js-yaml';
-import NotFoundPage from './pages/NotFoundPage';
 import LandingPage from './pages/LandingPage';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -14,7 +13,6 @@ import NotificationContainer from './components/NotificationContainer';
 import { typeCache } from './components/TypeLink'; 
 import { useSettings } from './context/SettingsContext';
 import ProgressBar from './components/ProgressBar';
-import { HelmetProvider } from 'react-helmet-async';
 
 const stripMarkdown = (md) => {
     if (!md) return "";
@@ -28,21 +26,26 @@ const stripMarkdown = (md) => {
         .substring(0, 5000);
 };
 
-function App() {
+function App({ isRust }) {
+  const contentRoot = isRust ? '/rust-data' : '';
+  const apiPath = isRust ? '/rust-data/api.yaml' : '/data/api.yaml';
   const { isDark, isSettingsOpen, setSettingsOpen } = useSettings();
   const [data, setData] = useState(null);
+  const [githubVersion, setGithubVersion] = useState(null);
   const [error, setError] = useState(null);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    const request = new AbortController();
+    const { signal } = request;
     const loadData = async () => {
       try {
         const [apiRes, configRes] = await Promise.all([
-          fetch('/data/api.yaml'),
-          fetch('/config.yaml')
+          fetch(apiPath, { signal }),
+          fetch(`${contentRoot}/config.yaml`, { signal })
         ]);
 
-        if (!apiRes.ok) throw new Error(`Не удалось загрузить /data/api.yaml`);
+        if (!apiRes.ok) throw new Error(`Не удалось загрузить ${apiPath}`);
         
         const apiText = await apiRes.text();
         const configText = configRes.ok ? await configRes.text() : "";
@@ -63,7 +66,7 @@ function App() {
         const collectLinks = (items) => {
             let links = [];
             items?.forEach(item => {
-                if (item.link && !item.link.startsWith('http') && !item.link.includes('api')) {
+                if (item.link && !item.link.startsWith('http') && !/^\/api(?:\/|$)/.test(item.link)) {
                     links.push(item);
                 }
                 if (item.items) links = [...links, ...collectLinks(item.items)];
@@ -75,7 +78,7 @@ function App() {
 
         const contentPromises = docLinks.map(async (item) => {
             try {
-                const res = await fetch(`${item.link}.md`);
+                const res = await fetch(`${contentRoot}${item.link}.md`, { signal });
                 if (res.ok) {
                     const text = await res.text();
                     docsContent.push({
@@ -84,34 +87,61 @@ function App() {
                         rawText: stripMarkdown(text)
                     });
                 }
-            } catch (e) { /* ignore missing files */ }
+            } catch { /* ignore missing files */ }
         });
 
         await Promise.all(contentPromises);
 
+        if (signal.aborted) return;
         setData({
           ...apiData,
+          isRust,
+          contentRoot,
           sidebar: configData.sidebar || [],
           metadata: { ...apiData.metadata, ...configData.metadata },
           docsContent: docsContent
         });
 
       } catch (err) {
-        console.error(err);
-        setError(err.message);
+        if (!signal.aborted) setError(err.message);
       } finally {
         const loader = document.getElementById('console-loader');
-        if (loader) {
+        if (!signal.aborted && loader) {
+            loader.style.pointerEvents = 'none';
             loader.style.opacity = '0';
             setTimeout(() => loader.remove(), 500);
         }
-        document.body.style.overflow = 'auto';
-        window.scrollTo(0, 0);
+        if (!signal.aborted) {
+            document.body.style.overflow = 'auto';
+            if (!window.location.hash) window.scrollTo(0, 0);
+        }
       }
     };
 
     loadData();
-  }, []);
+    return () => request.abort();
+  }, [apiPath, contentRoot, isRust]);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 4000);
+    const repository = isRust ? 'nyagram-rust' : 'nyagram';
+    fetch(`https://raw.githubusercontent.com/Kaleert/${repository}/HEAD/package.json`, {
+      signal: request.signal,
+      cache: 'no-cache',
+    }).then(response => {
+      if (!response.ok) throw new Error('Version manifest unavailable');
+      return response.json();
+    }).then(({ version }) => {
+      if (!request.signal.aborted && typeof version === 'string' && /^\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/.test(version)) {
+        setGithubVersion(version);
+      }
+    }).catch(() => {}).finally(() => clearTimeout(timeout));
+    return () => {
+      clearTimeout(timeout);
+      request.abort();
+    };
+  }, [isRust]);
 
   if (error) {
     return (
@@ -124,17 +154,13 @@ function App() {
 
   if (!data) return null;
   
-  const helmetContext = {};
-
   return (
-    <HelmetProvider context={helmetContext}>
       <div style={{
         minHeight: '100vh',
         backgroundColor: isDark ? '#121212' : '#ffffff',
         color: isDark ? '#f3f4f6' : '#111827',
         transition: 'background-color 0.3s ease'
       }}>
-        <Router>
           <ProgressBar /> 
           <div className="min-h-screen flex flex-col">
             <Navbar toggleSidebar={() => setSidebarOpen(!isSidebarOpen)} data={data} />
@@ -142,12 +168,12 @@ function App() {
             <Sidebar isOpen={isSidebarOpen} data={data} />
             {isSettingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
   
-            <main className="lg:pl-72 pt-16 flex-1 flex flex-col">
+            <main className="pt-16 flex-1 flex flex-col">
               <div className="flex-1 w-full max-w-[100vw] px-4 py-8 md:px-8 lg:px-12 mx-auto overflow-x-hidden">
                  <div className="max-w-7xl mx-auto w-full">
                     <Routes>
                       {/* 1. Главная страница */}
-                      <Route path="/" element={<LandingPage data={data} />} />
+                      <Route path="/" element={<LandingPage data={{ ...data, githubVersion }} />} />
                       
                       {/* 2. API Браузер */}
                       <Route path="/api/*" element={<ApiRouter db={data} />} />
@@ -157,13 +183,11 @@ function App() {
                     </Routes>
                  </div>
               </div>
-              <Footer data={data} />
+              <Footer data={{ ...data, githubVersion }} />
             </main>
             <NotificationContainer />
           </div>
-        </Router>
       </div>
-    </HelmetProvider>
   );
 }
 

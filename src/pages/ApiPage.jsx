@@ -174,8 +174,8 @@ const ApiPage = ({ db, pkg, cls }) => {
   const { addNotification, syntaxTheme, isDark, isAutoScrollEnabled } = useSettings();
 
   const colors = {
-    primary: '#E94033',
-    secondary: isDark ? '#F08D43' : '#F08D43',
+    primary: 'var(--brand-primary)',
+    secondary: 'var(--brand-secondary)',
     bg: isDark ? '#121212' : '#ffffff',
     text: isDark ? '#f3f4f6' : '#111827',
     muted: isDark ? '#9ca3af' : '#6b7280',
@@ -211,7 +211,7 @@ const ApiPage = ({ db, pkg, cls }) => {
           color: 'white',
           borderRadius: '8px',
           display: 'flex',
-          boxShadow: `0 4px 6px ${colors.primary}4d`
+          boxShadow: `0 4px 6px color-mix(in srgb, var(--brand-primary) 30%, transparent)`
         }}>
           <Icon size={20} />
         </div>
@@ -274,10 +274,14 @@ const ApiPage = ({ db, pkg, cls }) => {
     );
   }
 
+  const language = db.isRust ? "rust" : "java";
   const githubBase = db.metadata?.githubUrl || "https://github.com/kaleert/nyagram";
   const sourcePath = db.metadata?.sourcePath || "src/main/java";
   const pkgPath = `com/kaleert/nyagram/${pkg.replace(/\./g, '/')}`;
-  const fileUrl = `${githubBase}/blob/master/${sourcePath}/${pkgPath}/${classData.name}.java`;
+  const sourceUrl = (item) => {
+    const path = db.isRust ? item.source || classData.source : `${sourcePath}/${pkgPath}/${classData.name}.java`;
+    return `${githubBase}/blob/${db.isRust ? 'HEAD' : 'master'}/${path}#L${item.line || 1}`;
+  };
 
   const scrollToAnchor = (id) => {
     const element = document.getElementById(id);
@@ -304,7 +308,7 @@ const ApiPage = ({ db, pkg, cls }) => {
   ].filter(Boolean);
 
   const basePkg = "com.kaleert.nyagram";
-  const fullPackageName = pkg.startsWith('com.') ? pkg : `${basePkg}.${pkg}`;
+  const fullPackageName = db.isRust || pkg.startsWith('com.') ? pkg : `${basePkg}.${pkg}`;
 
   return (
     <div style={{
@@ -365,7 +369,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                   paddingBottom: '4px'
                 }}>
                   <Badge type={classData.type} isDark={isDark} />
-                  {classData.deprecated && <DeprecatedBadge isDark={isDark} since={method.deprecation?.since} />}
+                  {classData.deprecation?.isDeprecated && <DeprecatedBadge isDark={isDark} since={classData.deprecation.since} />}
                   {classData.since && <SinceBadge version={classData.since} isDark={isDark} />}
                 </div>
 
@@ -390,7 +394,7 @@ const ApiPage = ({ db, pkg, cls }) => {
               </div>
 
             <a 
-              href={`${fileUrl}#L${classData.line || 1}`} 
+              href={sourceUrl(classData)}
               target="_blank" 
               rel="noreferrer" 
               style={{
@@ -547,7 +551,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                 code: ({ node, inline, className, children, ...props }) => {
                   const match = /language-(\w+)/.exec(className || '');
                   if (!inline && match) {
-                    return <EnhancedCodeBlock language={match[1]} theme={syntaxTheme || dracula} isDark={isDark}>{children}</EnhancedCodeBlock>;
+                    return <CodeBlock language={match[1]} theme={syntaxTheme} colors={colors} code={String(children)} />;
                   }
                   return (
                     <code 
@@ -590,7 +594,7 @@ const ApiPage = ({ db, pkg, cls }) => {
             }}>
               <Book size={18} style={{ color: colors.primary }} /> Usage Example
             </h3>
-            <CodeBlock code={classData.example} theme={syntaxTheme} colors={colors} />
+            <CodeBlock code={exampleCode(classData.example)} theme={syntaxTheme} colors={colors} language={language} />
           </div>
         )}
 
@@ -710,7 +714,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                         WebkitOverflowScrolling: 'touch' 
                     }}>
                         <SyntaxHighlighter 
-                          language="java" 
+                          language={language}
                           style={syntaxTheme}
                           wrapLines={false} 
                           customStyle={{ 
@@ -874,7 +878,6 @@ const ApiPage = ({ db, pkg, cls }) => {
                     <h3 style={{
                       fontSize: '20px', fontWeight: 'bold', fontFamily: '"JetBrains Mono", monospace',
                       color: colors.text, 
-                      // ИСПРАВЛЕНО: используем method.deprecation?.isDeprecated
                       textDecoration: method.deprecation?.isDeprecated ? 'line-through' : 'none',
                       opacity: method.deprecation?.isDeprecated ? 0.6 : 1, 
                       margin: 0, wordBreak: 'break-word', lineHeight: '1.3'
@@ -895,7 +898,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <a 
-                          href={`${fileUrl}#L${method.line || 1}`} 
+                          href={sourceUrl(method)}
                           target="_blank" rel="noreferrer" 
                           style={{ 
                             color: colors.muted, display: 'flex', alignItems: 'center', padding: '6px 10px', 
@@ -950,7 +953,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                   }}>
                     <div style={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
                         <SyntaxHighlighter 
-                          language="java" 
+                          language={language}
                           style={syntaxTheme}
                           wrapLines={false}
                           customStyle={{ margin: 0, padding: '16px 16px 24px 16px', fontSize: '14px', background: 'transparent', minWidth: '100%' }}
@@ -987,7 +990,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                         code: ({ node, inline, className, children, ...props }) => {
                           const match = /language-(\w+)/.exec(className || '');
                           if (!inline && match) {
-                            return <EnhancedCodeBlock language={match[1]} theme={syntaxTheme || dracula} isDark={isDark}>{children}</EnhancedCodeBlock>;
+                            return <CodeBlock language={match[1]} theme={syntaxTheme} colors={colors} code={String(children)} />;
                           }
                           return (
                             <code 
@@ -1089,7 +1092,14 @@ const ApiPage = ({ db, pkg, cls }) => {
                   )}
 
                   {/* Return Value (REDESIGNED AS TABLE) */}
-                  {method.returns.type !== 'void' && (
+                  {method.example && (
+                    <div style={{ marginTop: '20px' }}>
+                      <h4 style={{ color: colors.primary, fontWeight: 'bold', marginBottom: '8px' }}>Пример</h4>
+                      <CodeBlock code={exampleCode(method.example)} theme={syntaxTheme} colors={colors} language={language} />
+                    </div>
+                  )}
+
+                  {!['void', '()'].includes(method.returns.type) && (
                     <div style={{ marginTop: '16px' }}>
                       <h4 style={{ fontSize: '11px', fontWeight: 'bold', color: '#16a34a', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
                         Returns
@@ -1108,7 +1118,7 @@ const ApiPage = ({ db, pkg, cls }) => {
                                    <TypeLink type={method.returns.type} />
                                 </td>
                                 <td style={{ padding: '10px 16px', fontSize: '13px', color: colors.muted }}>
-                                   {method.returns.desc || "Result of the operation."}
+                                   <ReactMarkdown>{method.returns.desc || "Result of the operation."}</ReactMarkdown>
                                 </td>
                             </tr>
                           </tbody>
@@ -1158,14 +1168,16 @@ const ApiPage = ({ db, pkg, cls }) => {
   );
 };
 
-const CodeBlock = ({ code, theme, colors }) => (
+const exampleCode = example => example.match(/^```[^\n]*\n([\s\S]*?)\n```\s*$/)?.[1] ?? example;
+
+const CodeBlock = ({ code, theme, colors, language }) => (
   <div style={{
     borderRadius: '12px', overflow: 'hidden',
     border: `1px solid ${colors.border}`, boxShadow: '0 1px 3px 0 rgba(0,0,0,0.1)',
     fontSize: '14px', background: colors.codeBg
   }}>
     <SyntaxHighlighter 
-      language="java" 
+      language={language}
       style={theme}
       customStyle={{ margin: 0, padding: '16px', background: 'transparent' }}
     >

@@ -178,7 +178,8 @@ const DocsPage = ({ db }) => {
   const [error, setError] = useState(false);
   const [headings, setHeadings] = useState([]); 
 
-  const currentPath = location.pathname === '/' ? '/docs/intro' : location.pathname;
+  const pathname = location.pathname.replace(/\/$/, '') || '/';
+  const currentPath = pathname === '/' ? '/docs/intro' : pathname;
   
   const scrollToSection = (id) => {
     if (id === 'TOP' || !id) {
@@ -199,14 +200,12 @@ const DocsPage = ({ db }) => {
   };
 
   useEffect(() => {
+    const request = new AbortController();
     setLoading(true);
     setError(false);
 
-    const fetchUrl = `${currentPath}.md`;
-
-    console.log(`Fetching doc: ${fetchUrl}`);
-
-    fetch(fetchUrl)
+    const fetchUrl = `${db.contentRoot}${currentPath}.md`;
+    fetch(fetchUrl, { signal: request.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error('Not found');
         const contentType = res.headers.get('content-type');
@@ -214,7 +213,7 @@ const DocsPage = ({ db }) => {
         return res.text();
       })
       .then((text) => {
-        setContent(text);
+        if (request.signal.aborted) return;
 
         const currentVersion = db?.version || '1.1.4';
 
@@ -222,8 +221,8 @@ const DocsPage = ({ db }) => {
         
         setContent(processedText);
         
-        const lines = text.split('\n');
-        const extractedHeadings = lines.filter(line => line.startsWith('#')).map(line => {
+        const lines = text.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '').split('\n');
+        const extractedHeadings = lines.filter(line => /^#{1,6}\s/.test(line)).map(line => {
             const level = line.match(/^#+/)[0].length;
             const text = line.replace(/^#+\s+/, '').trim()
                 .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
@@ -234,11 +233,13 @@ const DocsPage = ({ db }) => {
         setLoading(false);
       })
       .catch((e) => {
+        if (request.signal.aborted) return;
         console.warn(`Doc load failed: ${e.message}`);
         setError(true);
         setLoading(false);
       });
-  }, [currentPath]);
+    return () => request.abort();
+  }, [currentPath, db.contentRoot, db.version]);
 
   const navigationData = useMemo(() => {
     if (!db?.sidebar) return { prev: null, next: null, breadcrumbs: [] };
@@ -282,7 +283,7 @@ const DocsPage = ({ db }) => {
 
   const textColor = isDark ? '#e5e7eb' : '#374151';
   const headingColor = isDark ? '#f3f4f6' : '#111827';
-  const linkColor = '#E94033';
+  const linkColor = 'var(--brand-primary)';
 
   const handleAnchorClick = (e, id) => {
       e.preventDefault();
@@ -310,7 +311,7 @@ const DocsPage = ({ db }) => {
         <Seo 
            title={currentTitle}
            description={`Documentation for ${currentTitle} in Nyagram Framework.`}
-           path={location.pathname}
+           path={`${db.isRust ? '/rust' : ''}${pathname}`}
            type="article"
          />
       <div className="flex-1 min-w-0">
@@ -348,7 +349,6 @@ const DocsPage = ({ db }) => {
             </div>
         </div>
 
-        {/* ИСПОЛЬЗУЕМ НОВУЮ ВЕРСИЮ MobileTOC */}
         <MobileTOC 
             headings={headings} 
             isDark={isDark} 
@@ -368,7 +368,7 @@ const DocsPage = ({ db }) => {
                     <div className="group relative">
                         <h1 id={id} style={{ color: headingColor, fontSize: '2.5rem', fontWeight: '800', marginBottom: '1.5rem', scrollMarginTop: '100px', display: 'flex', alignItems: 'center' }} {...props}>
                             <span>{children}</span>
-                            <button onClick={(e) => handleAnchorClick(e, id)} className="text-orange-500 ml-3 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
+                            <button onClick={(e) => handleAnchorClick(e, id)} className="text-brand-accent ml-3 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
                                 <Hash size={24} />
                             </button>
                         </h1>
@@ -380,7 +380,7 @@ const DocsPage = ({ db }) => {
                 return (
                   <h2 id={id} className="group flex items-center gap-2" style={{ color: headingColor, fontSize: '1.8rem', fontWeight: '700', marginTop: '3rem', marginBottom: '1rem', borderBottom: `1px solid ${isDark ? '#333' : '#e5e7eb'}`, paddingBottom: '0.5rem', scrollMarginTop: '100px' }} {...props}>
                     <span>{children}</span>
-                    <button onClick={(e) => handleAnchorClick(e, id)} className="text-orange-500 ml-2 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
+                    <button onClick={(e) => handleAnchorClick(e, id)} className="text-brand-accent ml-2 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
                         <Hash size={20} />
                     </button>
                   </h2>
@@ -391,7 +391,7 @@ const DocsPage = ({ db }) => {
                 return (
                     <h3 id={id} className="group flex items-center gap-2" style={{ color: headingColor, fontSize: '1.4rem', fontWeight: '600', marginTop: '2rem', marginBottom: '0.75rem', scrollMarginTop: '100px' }} {...props}>
                         <span>{children}</span>
-                        <button onClick={(e) => handleAnchorClick(e, id)} className="text-orange-500 ml-2 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
+                        <button onClick={(e) => handleAnchorClick(e, id)} className="text-brand-accent ml-2 opacity-100 cursor-pointer border-none bg-transparent p-0" title="Copy Link">
                             <Hash size={18} />
                         </button>
                     </h3>
@@ -400,8 +400,8 @@ const DocsPage = ({ db }) => {
               
               blockquote: ({node, children, ...props}) => (
                 <div style={{ 
-                    borderLeft: '4px solid #F08D43', 
-                    background: isDark ? 'rgba(240, 141, 67, 0.1)' : '#fff7ed', 
+                    borderLeft: '4px solid var(--brand-secondary)',
+                    background: isDark ? 'color-mix(in srgb, var(--brand-secondary) 10%, transparent)' : 'var(--brand-tint)',
                     padding: '16px 20px', 
                     borderRadius: '0 8px 8px 0', 
                     margin: '24px 0', 
@@ -409,7 +409,7 @@ const DocsPage = ({ db }) => {
                     maxWidth: '100%'
                 }}>
                     <div className="flex gap-3">
-                        <Info className="shrink-0 text-orange-500 mt-1" size={20} />
+                        <Info className="shrink-0 text-brand-accent mt-1" size={20} />
                         <div className="italic" style={{ minWidth: 0, wordBreak: 'break-word' }}>
                             <span>{children}</span>
                         </div>
@@ -417,11 +417,12 @@ const DocsPage = ({ db }) => {
                 </div>
               ),
             
+              pre: ({ children }) => {
+                const { className = '', children: code } = children?.props ?? {};
+                const language = /language-([\w+-]+)/.exec(className)?.[1];
+                return <EnhancedCodeBlock language={language} theme={syntaxTheme || dracula} isDark={isDark}>{code}</EnhancedCodeBlock>;
+              },
               code: ({ node, inline, className, children, ...props }) => {
-                const match = /language-(\w+)/.exec(className || '');
-                if (!inline && match) {
-                    return <EnhancedCodeBlock language={match[1]} theme={syntaxTheme || dracula} isDark={isDark}>{children}</EnhancedCodeBlock>;
-                }
                 return (
                     <code 
                         className="notranslate" 
@@ -468,7 +469,7 @@ const DocsPage = ({ db }) => {
         <div style={{ display: 'flex', gap: '12px', marginTop: '64px', paddingTop: '32px', borderTop: `1px solid ${isDark ? '#333' : '#e5e7eb'}` }}>
           <div className="w-full sm:w-1/2">
             {navigationData.prev ? (
-                <Link to={navigationData.prev.link} style={{ ...navBtnStyle, alignItems: 'flex-start', textAlign: 'left' }} className="group hover:border-orange-500">
+                <Link to={navigationData.prev.link} style={{ ...navBtnStyle, alignItems: 'flex-start', textAlign: 'left' }} className="group hover:border-brand-accent">
                 <span style={{ fontSize: '11px', color: isDark ? '#9ca3af' : '#6b7280', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', fontWeight: 'bold' }}>
                     <ChevronLeft size={10} /> Previous
                 </span>
@@ -482,12 +483,12 @@ const DocsPage = ({ db }) => {
 
           <div className="w-full sm:w-1/2 flex justify-end">
             {navigationData.next ? (
-                <Link to={navigationData.next.link} style={{ ...navBtnStyle, alignItems: 'flex-end', textAlign: 'right' }} className="group hover:border-orange-500">
+                <Link to={navigationData.next.link} style={{ ...navBtnStyle, alignItems: 'flex-end', textAlign: 'right' }} className="group hover:border-brand-accent">
                 <span style={{ fontSize: '11px', color: isDark ? '#9ca3af' : '#6b7280', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', fontWeight: 'bold' }}>
                     Next <ChevronRight size={10} />
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', flexDirection: 'row-reverse' }}>
-                    <Star size={18} style={{ color: '#E94033' }} />
+                    <Star size={18} style={{ color: 'var(--brand-primary)' }} />
                     <span style={{ fontSize: '14px', fontWeight: 'bold', color: isDark ? '#f3f4f6' : '#111827' }}>{navigationData.next.label}</span>
                 </div>
                 </Link>
@@ -507,7 +508,7 @@ const DocsPage = ({ db }) => {
               <li key={i}>
                 <button 
                   onClick={() => scrollToSection(h.id)}
-                  className="block text-left w-full py-1 hover:text-orange-500 transition-colors border-l-2 border-transparent hover:border-orange-500 -ml-[2px] leading-snug"
+                  className="block text-left w-full py-1 hover:text-brand-accent transition-colors border-l-2 border-transparent hover:border-brand-accent -ml-[2px] leading-snug"
                   style={{ paddingLeft: `${(h.level - 1) * 12 + 16}px`, color: isDark ? '#9ca3af' : '#6b7280' }}
                 >
                   {h.text}
